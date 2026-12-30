@@ -136,6 +136,10 @@ public class Enemy : MonoBehaviour, IDamagable
 
         if ((sprintCollisionLayers.value & layerMask) == 0)
             return;
+        if (collision.gameObject.GetComponent<ThirdPersonController>())
+        {
+            HealthController.Instance.TakeDamage(1);
+        }
 
         StartCoroutine(Recover());
     }
