@@ -173,6 +173,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
 
         animator.SetTrigger("OnAttack");
         EnableAttackHitbox();
+        HealthController.Instance.TakeDamage(1);
     }
 
     public void EnableAttackHitbox()
