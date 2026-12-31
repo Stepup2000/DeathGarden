@@ -32,6 +32,8 @@ public class Enemy : MonoBehaviour, IDamagable
     [SerializeField] private float fallDuration = 1f;
     [SerializeField] private float getUpDuration = 1.5f;
 
+    private HitFlash hitFlash;
+
     private bool isSprinting;
     private bool isRecovering;
     private bool sprintLocked;
@@ -44,6 +46,9 @@ public class Enemy : MonoBehaviour, IDamagable
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
+
+        if (hitFlash == null)
+            hitFlash = GetComponent<HitFlash>();
     }
 
     private void Start()
@@ -203,9 +208,16 @@ public class Enemy : MonoBehaviour, IDamagable
             return;
 
         health -= damage;
+        TriggerFlashEffect();
 
         if (health <= 0)
             Die();
+    }
+
+    private void TriggerFlashEffect()
+    {
+        if (hitFlash != null)
+            hitFlash.TriggerHitEffect();
     }
 
     public void Die()

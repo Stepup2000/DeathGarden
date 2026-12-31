@@ -8,6 +8,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
     public float moveSpeed = 5f;
     public float runSpeed = 8f;
     public float rotationSmoothTime = 0.1f;
+    public float hitDelay = 0.25f;
 
     [Header("Jump & Gravity")]
     public float jumpHeight = 1.5f;
@@ -28,6 +29,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
     private CharacterController controller;
     private InputSystem_Actions input;
     private Animator animator;
+    private HitFlash hitFlash;
 
     private Vector2 moveInput;
     private bool sprinting;
@@ -46,6 +48,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
         controller = GetComponent<CharacterController>();
         input = new InputSystem_Actions();
         animator = GetComponentInChildren<Animator>();
+        hitFlash = GetComponent<HitFlash>();
     }
 
     void Start()
@@ -54,10 +57,11 @@ public class ThirdPersonController : MonoBehaviour, IPresser
         Cursor.visible = false;
 
         DisableAttackHitbox();
+        HealthController.Instance.OnDamaged += TriggerFlashEffect;
     }
 
     void OnEnable()
-    {
+    {      
         input.Enable();
 
         input.Player.Move.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
@@ -73,6 +77,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
     void OnDisable()
     {
         input.Disable();
+        HealthController.Instance.OnDamaged -= TriggerFlashEffect;
     }
 
     void Update()
@@ -172,7 +177,7 @@ public class ThirdPersonController : MonoBehaviour, IPresser
         lastAttackTime = Time.time;
 
         animator.SetTrigger("OnAttack");
-        EnableAttackHitbox();
+        Invoke("EnableAttackHitbox", hitDelay);
     }
 
     public void EnableAttackHitbox()
@@ -191,5 +196,11 @@ public class ThirdPersonController : MonoBehaviour, IPresser
     {
         DisableAttackHitbox();
         isAttacking = false;
+    }
+
+    private void TriggerFlashEffect()
+    {
+        if (hitFlash != null)
+            hitFlash.TriggerHitEffect();
     }
 }

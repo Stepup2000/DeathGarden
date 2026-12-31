@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 
 public class HealthController : MonoBehaviour
 {
@@ -18,6 +19,8 @@ public class HealthController : MonoBehaviour
 
     public int MaxHealth => heartCount * 4;
     public int CurrentHealth { get; private set; }
+    public event Action OnDamaged;
+
 
     private void Awake()
     {
@@ -91,6 +94,7 @@ public class HealthController : MonoBehaviour
         );
 
         UpdateHearts();
+        OnDamaged?.Invoke();
     }
 
     public void Heal(int amount = 1)
